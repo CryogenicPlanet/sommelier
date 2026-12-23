@@ -169,3 +169,48 @@ private func run(_ moves: [Move], on slots: [Slot]) -> [Slot] {
     Layout.plan(from: current, to: desired, anchor: item("clock"))
       == [Move(slot: item("sommelier"), before: item("clock"))])
 }
+
+@Test func tidyingUpOnlyEverMovesTheDividers() {
+  var random = SystemRandomNumberGenerator()
+  for _ in 0..<300 {
+    let ids = (0..<Int.random(in: 1...30, using: &random)).map { "app\($0)" } + [Layout.ownItem]
+    let config = ids.dropLast().reduce(Config()) {
+      $0.assigning($1, to: Section.allCases.randomElement(using: &random) ?? .visible)
+    }
+    let current = (ids.map(item) + [.alwaysDivider, .hiddenDivider]).shuffled(using: &random)
+    let moves = Layout.dividerMoves(current, config: config, anchor: item("clock"))
+    #expect(moves.allSatisfy { $0.slot == .alwaysDivider || $0.slot == .hiddenDivider })
+    let result = run(moves, on: current)
+    func misplaced(_ slots: [Slot]) -> Int {
+      slots.enumerated().count { index, slot in
+        guard case .item(let id) = slot else { return false }
+        return Layout.section(of: index, in: slots)
+          != Layout.wanted(id, config: config, overflow: [])
+      }
+    }
+    #expect(
+      result.filter { if case .item = $0 { true } else { false } }
+        == current.filter { if case .item = $0 { true } else { false } })
+    #expect(result.firstIndex(of: .hiddenDivider)! < result.firstIndex(of: item(Layout.ownItem))!)
+    #expect(result.firstIndex(of: .alwaysDivider)! < result.firstIndex(of: .hiddenDivider)!)
+    let shown =
+      current.firstIndex(of: .hiddenDivider)! < current.firstIndex(of: item(Layout.ownItem))!
+    let straight = current.firstIndex(of: .alwaysDivider)! < current.firstIndex(of: .hiddenDivider)!
+    if shown && straight { #expect(misplaced(result) <= misplaced(current)) }
+    #expect(Layout.dividerMoves(result, config: config, anchor: item("clock")).isEmpty)
+  }
+}
+
+@Test func aNewIconAmongHiddenOnesNeedsNoDrag() {
+  var config = Config()
+  config.newItems = .hidden
+  config.visible = ["wifi"]
+  config.alwaysHidden = ["game"]
+  let current: [Slot] = [
+    item("game"), item("new"), .alwaysDivider, item("old"), .hiddenDivider, item("wifi"),
+    item("sommelier"),
+  ]
+  #expect(
+    Layout.dividerMoves(current, config: config, anchor: item("clock"))
+      == [Move(slot: .alwaysDivider, before: item("new"))])
+}

@@ -1,0 +1,30 @@
+#!/bin/bash
+# Builds .build/dist/Sommelier.dmg for Apple silicon and Intel, without touching the installed app.
+# The image is signed ad hoc and isn't notarized, which needs a paid Developer ID.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+options=(-c release --arch arm64 --arch x86_64)
+swift build "${options[@]}"
+bin=$(swift build "${options[@]}" --show-bin-path)
+stage=$(mktemp -d .build/release.XXXXXX)
+trap 'rm -rf "$stage"' EXIT
+app="$stage/image/Sommelier.app"
+mkdir -p "$app/Contents/"{MacOS,Resources} .build/dist
+cp Info.plist "$app/Contents/"
+# Its own identity, so that a build from source and a release keep separate permissions.
+plutil -replace CFBundleIdentifier -string wtf.cryo.sommelier "$app/Contents/Info.plist"
+cp Assets/Sommelier.icns "$app/Contents/Resources/"
+for name in som Sommelier; do
+  cp "$bin/$name" "$app/Contents/MacOS/"
+  strip -S -x "$app/Contents/MacOS/$name"
+  lipo "$app/Contents/MacOS/$name" -verify_arch arm64 x86_64
+done
+codesign --force --sign - --options runtime "$app/Contents/MacOS/som"
+codesign --force --sign - --options runtime "$app"
+codesign --verify --strict --all-architectures "$app"
+ln -s /Applications "$stage/image/Applications"
+hdiutil create -quiet -fs HFS+ -format UDZO -volname Sommelier -srcfolder "$stage/image" "$stage/Sommelier.dmg"
+hdiutil verify -quiet "$stage/Sommelier.dmg"
+mv "$stage/Sommelier.dmg" .build/dist/
+cd .build/dist
+shasum -a 256 Sommelier.dmg | tee Sommelier.dmg.sha256

@@ -1,6 +1,7 @@
 import AppKit
 
-/// Reorders status items with a synthetic Command-drag, the only way macOS 26 offers.
+/// Reorders status items with a synthetic Command-drag, the only way macOS 26 offers. It borrows the
+/// real pointer, so only call this when someone asked for a move, never to tidy up unprompted.
 ///
 /// The press names the dragged window and the release names the window to land left of. The window
 /// server routes by those fields, so the drag needs no travel and takes about 35 ms.
@@ -55,7 +56,7 @@ struct Mover {
       let state = CGEventSourceStateID.hidSystemState
       let quiet = [CGEventType.mouseMoved, .leftMouseDragged, .scrollWheel, .leftMouseUp].allSatisfy
       {
-        CGEventSource.secondsSinceLastEventType(state, eventType: $0) > 0.15
+        CGEventSource.secondsSinceLastEventType(state, eventType: $0) > 1
       }
       return quiet && !CGEventSource.buttonState(state, button: .left)
         && NSEvent.modifierFlags

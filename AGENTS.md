@@ -8,7 +8,8 @@ You don't need this code. Use `som`, or edit `~/.config/sommelier/config.json` a
 
 - `som list --json` gives IDs. `section` is where an item is, `wanted` is where the config puts it.
 - `som plan` previews moves. `som apply` makes them and retries anything marked `stuck`.
-- Errors carry a stable `code`: `not_found`, `ambiguous`, `pinned`, `stuck`, `rule_wins`, `bad_config`, `bad_request`, `no_permission`.
+- `som apply` drags with the real mouse pointer. Save every change with `som set` first, tell the person, then run it once. `som set` never touches the mouse: when an item can't get there without a drag, it saves and fails with `needs_mouse`.
+- Errors carry a stable `code`: `not_found`, `ambiguous`, `pinned`, `stuck`, `rule_wins`, `needs_mouse`, `bad_config`, `bad_request`, `no_permission`.
 - Without `som`, write one JSON object per line to `~/Library/Application Support/Sommelier/som.sock`, for example `{"cmd":"set","item":"apple.wifi","section":"visible"}`. `Wire.swift` defines every field.
 
 ## To change the code
@@ -27,4 +28,10 @@ You don't need this code. Use `som`, or edit `~/.config/sommelier/config.json` a
 - Pressing an item through Accessibility works even when it is off screen.
 - An item that is off screen has no pixels. `Glyphs.swift` captures each one while it shows and keeps it in `~/Library/Caches/Sommelier/glyphs`.
 - There is one item order and one divider width for all displays.
-- Drags wait until the mouse has been still for 150 ms. Don't remove that: someone is using the machine.
+- A drag borrows the real pointer, so nothing may drag unless a person asked for that move. Only `arrange(drag: true)` can, and automatic work never passes it. Drags also wait until the mouse has been still for a second.
+- The dividers don't need drags. `StatusItems.place` makes one again at a new position.
+- Items behind the notch aren't drawn. Their frames go stale and a drag can't name them, so `drawnWindows` uses another display's copy when there is one.
+
+## Before you test
+
+Don't test moves on a Mac that someone is using. `./dev run`, `som apply` and moving an item from the panel all disturb it. The unit tests are safe anywhere.

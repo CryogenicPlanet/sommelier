@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sommelier</title>
-<meta name="description" content="A small menu bar manager for macOS 26, run by you or your agent.">
+<meta name="description" content="A free menu bar manager for macOS 26. Hide the icons you don't need and open any of them by name.">
 <meta property="og:title" content="Sommelier">
 <meta property="og:description" content="A quiet menu bar, run by you or your agent.">
 <meta property="og:image" content="https://sommelier.slop.cryo.wtf/og.png">
@@ -50,16 +50,78 @@
       <canvas id="glass" width="880" height="1080" class="mx-auto block w-[290px] sm:w-[360px] lg:absolute lg:top-0 lg:right-8 lg:w-[440px]" role="img" aria-label="A wine glass drawn in text characters. The wine is the names of hidden menu bar items."></canvas>
       <div class="pb-16 lg:absolute lg:bottom-0 lg:left-8">
         <h1 class="font-serif text-[clamp(46px,6.6vw,84px)] leading-[0.98] tracking-[-0.025em]">A quiet menu bar,<br>run by you<br>or your agent.</h1>
-        <p class="mt-7 max-w-[54ch] text-[15px] leading-relaxed text-soft">Sommelier hides the menu bar items you don't need on macOS 26, and finds any of them by name. Click the three dots in the bar above to see how it works.</p>
-        <a href="https://github.com/CryogenicPlanet/sommelier#install" class="mt-7 inline-block bg-gold px-5 py-3 text-[15px] font-medium text-bar outline-offset-4 outline-gold hover:bg-ink focus-visible:outline-2">Install from GitHub</a>
+        <p class="mt-7 max-w-[56ch] text-[15px] leading-relaxed text-soft">Sommelier is a free menu bar manager for macOS 26. It hides the icons you don't need, keeps the rest in order, and opens any of them by name. Click the three dots in the bar above to try it.</p>
+        <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 text-[15px]">
+          <a href="https://github.com/CryogenicPlanet/sommelier/releases/latest/download/Sommelier.dmg" class="bg-gold px-5 py-3 font-medium text-bar outline-offset-4 outline-gold hover:bg-ink focus-visible:outline-2">Download for Mac</a>
+          <a href="#install" class="underline underline-offset-4 hover:text-gold">Other ways to install</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="mx-auto grid max-w-[1240px] gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:gap-16 lg:py-28">
+  <section class="mx-auto max-w-[1240px] px-5 sm:px-8 py-20 lg:py-28">
+    <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">What the dots do</h2>
+    <div class="mt-12 grid gap-14">
+      <div class="grid gap-5 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div><h3 class="font-serif text-[27px] leading-tight">On a big display</h3><p class="mt-3 text-[15px] leading-relaxed text-soft">Click the dots, and your hidden icons line up in the menu bar. They stay until you click again.</p></div>
+        <div class="self-center"><div class="relative flex h-11 items-center gap-4 overflow-hidden whitespace-nowrap bg-bar px-4 text-[13px] " >
+            <span class="font-medium">Finder</span><span class="hidden text-soft sm:inline">File</span><span class="hidden text-soft sm:inline">Edit</span>
+            <span class="ml-auto flex items-center gap-4"><span class="hidden text-wine md:inline">docker</span><span class="hidden text-wine md:inline">tailscale</span><span class="text-wine">focus</span><span class="text-wine">music</span><span>wi-fi</span><span class="flex gap-1" aria-hidden="true"><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i></span><span class="hidden sm:inline">Wed 9:41</span></span>
+          </div></div>
+      </div>
+      <div class="grid gap-5 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div><h3 class="font-serif text-[27px] leading-tight">On a MacBook</h3><p class="mt-3 text-[15px] leading-relaxed text-soft">The notch leaves no room to expand, so hidden icons open in a slim strip under the menu bar instead.</p></div>
+        <div class="self-center"><div class="relative flex h-11 items-center gap-4 overflow-hidden whitespace-nowrap bg-bar px-4 text-[13px] " >
+            <span class="font-medium">Finder</span><span class="hidden text-soft sm:inline">File</span><span class="hidden text-soft sm:inline">Edit</span><i class="absolute top-0 left-1/2 h-6 w-28 -translate-x-1/2 rounded-b-lg bg-black sm:w-36" aria-hidden="true"></i>
+            <span class="ml-auto flex items-center gap-4"><span>wi-fi</span><span class="flex gap-1" aria-hidden="true"><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i></span><span class="hidden sm:inline">Wed 9:41</span></span>
+          </div>
+          <div class="mt-1.5 mr-4 ml-auto flex w-fit gap-4 rounded-lg border border-rule bg-bar px-4 py-2 text-[13px] text-wine sm:mr-16"><span>docker</span><span>tailscale</span><span>focus</span><span>music</span></div>
+        </div>
+      </div>
+      <div class="grid gap-5 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div><h3 class="font-serif text-[27px] leading-tight">When you know the name</h3><p class="mt-3 text-[15px] leading-relaxed text-soft">Option-click the dots, type a few letters, and press Return. That icon's menu opens, even while it's hidden.</p></div>
+        <div class="self-center"><div class="relative flex h-11 items-center gap-4 overflow-hidden whitespace-nowrap bg-bar px-4 text-[13px] " >
+            <span class="font-medium">Finder</span><span class="hidden text-soft sm:inline">File</span><span class="hidden text-soft sm:inline">Edit</span>
+            <span class="ml-auto flex items-center gap-4"><span>wi-fi</span><span class="flex gap-1" aria-hidden="true"><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i></span><span class="hidden sm:inline">Wed 9:41</span></span>
+          </div>
+          <div class="mt-1.5 mr-4 ml-auto w-60 rounded-lg border border-rule bg-bar p-1.5 text-[13px] sm:mr-16"><p class="px-2.5 py-1.5">ta<i class="ml-0.5 inline-block h-4 w-px bg-gold align-[-3px]"></i></p><p class="rounded-md bg-white/10 px-2.5 py-1.5 text-wine">tailscale</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="scroll-mt-14 bg-bar/60">
+    <div class="mx-auto max-w-[1240px] px-5 sm:px-8 py-20 lg:py-28">
+      <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">Install it</h2>
+      <div class="mt-12 grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+        <div class="min-w-0">
+          <div class="flex items-center justify-between gap-4"><h3 class="font-serif text-[27px] leading-tight">Ask your agent</h3><button type="button" data-copy="prompt" class="cursor-pointer border border-rule px-3 py-1.5 text-[13px] text-ink outline-gold hover:border-ink focus-visible:outline-2">Copy prompt</button></div>
+          <p class="mt-3 text-[15px] leading-relaxed text-soft">Paste this into Claude Code, Codex, or any agent that can use your terminal. It installs Sommelier and tidies your menu bar with you.</p>
+          <pre id="prompt" class="mt-5 border border-rule bg-bar p-5 text-[13px] leading-[1.7] wrap-anywhere whitespace-pre-wrap">Install Sommelier, a menu bar manager, on this Mac.
+
+1. Run: curl -fsSL https://sommelier.slop.cryo.wtf/install | bash
+2. Ask me to allow Sommelier under Accessibility, and wait until `som status` no longer says it isn't granted. If your shell can't find som, use ~/.local/bin/som.
+3. Run `som list`, and ask me which icons I want to keep in the menu bar.
+4. Hide each of the others with `som set &lt;item&gt; hidden`. Ignore needs_mouse errors: the choice is saved.
+5. Tell me to let go of the mouse, then run `som apply` once. It drags the icons into place.
+
+Docs: https://github.com/CryogenicPlanet/sommelier/blob/main/AGENTS.md</pre>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center justify-between gap-4"><h3 class="font-serif text-[27px] leading-tight">Run one line</h3><button type="button" data-copy="command" class="cursor-pointer border border-rule px-3 py-1.5 text-[13px] text-ink outline-gold hover:border-ink focus-visible:outline-2">Copy</button></div>
+          <p class="mt-3 text-[15px] leading-relaxed text-soft">This puts the app in Applications and adds the <span class="text-ink">som</span> command. Run it again to update.</p>
+          <pre id="command" class="mt-5 border border-rule bg-bar p-5 text-[13px] leading-[1.7] wrap-anywhere whitespace-pre-wrap text-gold">curl -fsSL https://sommelier.slop.cryo.wtf/install | bash</pre>
+          <h3 class="mt-12 font-serif text-[27px] leading-tight">Use the disk image</h3>
+          <p class="mt-3 text-[15px] leading-relaxed text-soft"><a class="text-ink underline underline-offset-4 hover:text-gold" href="https://github.com/CryogenicPlanet/sommelier/releases/latest/download/Sommelier.dmg">Download Sommelier.dmg</a> and drag the app into Applications. Apple hasn't notarized it, so macOS blocks the first launch. To allow it, open System Settings, then Privacy &amp; Security, and choose Open Anyway.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-[1240px] px-5 sm:px-8 grid gap-10 pt-20 lg:grid-cols-[1fr_1.25fr] lg:gap-16 lg:pt-28">
     <div>
-      <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">Ask your agent to tidy up</h2>
-      <p class="mt-5 max-w-[46ch] text-[15px] leading-relaxed text-soft">Your whole menu bar is one JSON file and one command, <span class="text-ink">som</span>. Any agent that can use a shell can hide an item, move it, or open its menu for you.</p>
+      <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">Your agent can run it</h2>
+      <p class="mt-5 max-w-[46ch] text-[15px] leading-relaxed text-soft">Your whole menu bar is one JSON file and one command, <span class="text-ink">som</span>. Ask Claude or Codex to "hide everything except Wi-Fi", and it can. Sommelier never moves your mouse unless you or your agent asks it to rearrange icons.</p>
     </div>
     <pre class="overflow-x-auto bg-bar p-6 text-[13px] leading-[1.75] sm:text-[14px]"><span class="text-soft">$</span> <span class="text-gold">som set docker hidden</span>
 <span class="text-soft">$</span> <span class="text-gold">som list</span>
@@ -70,20 +132,29 @@ visible      Clock             apple.clock  (pinned)
 <span class="text-soft">$</span> <span class="text-gold">som click tailscale</span>   <span class="text-soft"># opens its menu, hidden or not</span></pre>
   </section>
 
-  <section class="mx-auto max-w-[1240px] px-5 sm:px-8">
-    <dl class="grid gap-x-16 gap-y-10 lg:grid-cols-3">
-      <div><dt class="font-serif text-[27px] leading-tight">Works beside the notch</dt><dd class="mt-3 text-[15px] leading-relaxed text-soft">On a MacBook's own display there's no room to expand, so hidden items open in a small panel under the menu bar. Type to search it.</dd></div>
-      <div><dt class="font-serif text-[27px] leading-tight">Different on each Mac</dt><dd class="mt-3 text-[15px] leading-relaxed text-soft">Show an item on one machine only, with an external display attached, or while it has something to say, such as an upcoming event.</dd></div>
-      <div><dt class="font-serif text-[27px] leading-tight">Keeps to itself</dt><dd class="mt-3 text-[15px] leading-relaxed text-soft">Sommelier makes no network requests. The code is open source under the MIT license.</dd></div>
+  <section class="mx-auto max-w-[1240px] px-5 sm:px-8 py-20 lg:py-28">
+    <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">Show an icon only when it matters</h2>
+    <p class="mt-5 max-w-[62ch] text-[15px] leading-relaxed text-soft">Some icons are useful only some of the time. Add a rule to the config, or ask your agent to, and Sommelier shows or hides them for you.</p>
+    <dl class="mt-10 grid gap-x-16 gap-y-3 text-[14px] leading-relaxed lg:grid-cols-[1fr_1.4fr] lg:gap-y-8">
+      <dt>Show my calendar only when an event is coming up</dt>
+      <dd class="mb-6 overflow-x-auto whitespace-pre bg-bar px-4 py-3 text-[13px] text-soft lg:mb-0">{ "when": { <span class="text-gold">"textIn"</span>: "com.cron.electron" },
+  "visible": ["com.cron.electron"] }</dd>
+      <dt>Show Docker while I'm plugged into a monitor</dt>
+      <dd class="mb-6 overflow-x-auto whitespace-pre bg-bar px-4 py-3 text-[13px] text-soft lg:mb-0">{ "when": { <span class="text-gold">"external"</span>: true },
+  "visible": ["com.electron.dockerdesktop"] }</dd>
+      <dt>I have two Macs with the same config. Show Tailscale only on the one named "laptop"</dt>
+      <dd class="overflow-x-auto whitespace-pre bg-bar px-4 py-3 text-[13px] text-soft">{ "when": { <span class="text-gold">"host"</span>: "laptop" },
+  "visible": ["io.tailscale.ipn.macsys"] }</dd>
     </dl>
   </section>
 
-  <section class="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
-    <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">Install it</h2>
-    <p class="mt-5 max-w-[62ch] text-[15px] leading-relaxed text-soft">You need macOS 26 and Xcode 26, because Sommelier builds on your Mac. Quit Bartender or any other menu bar manager first.</p>
-    <pre class="mt-7 overflow-x-auto bg-bar p-6 text-[13px] leading-[1.75] text-gold sm:text-[14px]">git clone https://github.com/CryogenicPlanet/sommelier
-cd sommelier
-./dev install</pre>
+  <section class="mx-auto max-w-[1240px] px-5 sm:px-8 pb-20 lg:pb-28">
+    <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">Before you install</h2>
+    <dl class="mt-10 grid gap-x-16 gap-y-10 lg:grid-cols-3">
+      <div><dt class="font-serif text-[27px] leading-tight">It asks for two permissions</dt><dd class="mt-3 text-[15px] leading-relaxed text-soft">Accessibility lets it read and move menu bar icons, and it can't work without it. Screen Recording is optional. It's used to copy each icon's picture for the strip.</dd></div>
+      <div><dt class="font-serif text-[27px] leading-tight">It needs macOS 26</dt><dd class="mt-3 text-[15px] leading-relaxed text-soft">Sommelier depends on how the menu bar works in this version. Quit Bartender or any other menu bar manager first, or the two will fight over your icons.</dd></div>
+      <div><dt class="font-serif text-[27px] leading-tight">Nothing leaves your Mac</dt><dd class="mt-3 text-[15px] leading-relaxed text-soft">The app makes no network requests and has no account. It's free, and the code is open source under the MIT license.</dd></div>
+    </dl>
   </section>
 </main>
 
@@ -128,6 +199,17 @@ cd sommelier
     items.classList.toggle("invisible", !open);
     items.classList.toggle("opacity-0", !open);
     play();
+  });
+
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    const label = button.textContent;
+    button.addEventListener("click", async () => {
+      const source = document.getElementById(button.dataset.copy);
+      const copied = await navigator.clipboard.writeText(source.textContent).then(() => true, () => false);
+      if (!copied) getSelection().selectAllChildren(source);
+      button.textContent = copied ? "Copied" : "Press Command-C";
+      setTimeout(() => (button.textContent = label), 2000);
+    });
   });
 
   const clock = () => {

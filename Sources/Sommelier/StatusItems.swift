@@ -13,8 +13,8 @@ final class StatusItems: NSObject {
   var menu: () -> NSMenu = { NSMenu() }
 
   private let button: NSStatusItem
-  private let hidden: NSStatusItem
-  private let always: NSStatusItem
+  private var hidden: NSStatusItem
+  private var always: NSStatusItem
 
   override init() {
     // macOS reads an item's distance from the right edge once, when the item is created. The
@@ -37,10 +37,31 @@ final class StatusItems: NSObject {
     if UserDefaults.standard.object(forKey: key) == nil {
       UserDefaults.standard.set(position, forKey: key)
     }
+    return make(name)
+  }
+
+  private static func make(_ name: String) -> NSStatusItem {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item.autosaveName = name
     item.button?.setAccessibilityIdentifier(name)
     return item
+  }
+
+  /// Puts a divider `distance` points from the right end by making it again there. Unlike a drag,
+  /// this works among items that macOS isn't drawing because they are behind the notch.
+  func place(_ slot: Slot, distance: Double) {
+    let name: String
+    switch slot {
+    case .hiddenDivider: name = Self.hiddenDivider
+    case .alwaysDivider: name = Self.alwaysDivider
+    case .item: return
+    }
+    // Removing an item forgets its position, so set the new one afterwards.
+    NSStatusBar.system.removeStatusItem(slot == .hiddenDivider ? hidden : always)
+    UserDefaults.standard.set(distance, forKey: "NSStatusItem Preferred Position \(name)")
+    let item = Self.make(name)
+    item.length = 0
+    if slot == .hiddenDivider { hidden = item } else { always = item }
   }
 
   func show(hidden showHidden: Bool, always showAlways: Bool) {

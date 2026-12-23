@@ -103,6 +103,45 @@ public enum Layout {
     }
   }
 
+  /// The moves that get closest to the config by placing the dividers alone, so the mouse is never
+  /// needed. Every item stays where it is; dividers stay put unless moving them helps.
+  public static func dividerMoves(
+    _ current: [Slot], config: Config, overflow: Set<String> = [], anchor: Slot
+  ) -> [Move] {
+    guard let always = current.firstIndex(of: .alwaysDivider),
+      let hidden = current.firstIndex(of: .hiddenDivider)
+    else { return [] }
+    let ids = current.compactMap { slot -> String? in
+      if case .item(let id) = slot { id } else { nil }
+    }
+    let targets = ids.map { wanted($0, config: config, overflow: overflow) }
+    // A cut is how many items sit left of a divider. Sommelier's own button must never be hidden.
+    let limit = ids.firstIndex(of: ownItem) ?? ids.count
+    func wrong(_ cut: (always: Int, hidden: Int)) -> Int {
+      targets.enumerated().count { index, section in
+        section
+          != (index < cut.always ? .alwaysHidden : index < cut.hidden ? .hidden : .visible)
+      }
+    }
+    let crossed = always > hidden
+    let now = (always: always, hidden: hidden - 1)
+    let cuts = (0...limit).flatMap { a in (a...limit).map { (always: a, hidden: $0) } }
+    guard let best = cuts.min(by: { wrong($0) < wrong($1) }),
+      crossed || now.hidden > limit || wrong(best) < wrong(now)
+    else { return [] }
+    func item(_ index: Int) -> Slot { index < ids.count ? .item(ids[index]) : anchor }
+    // The right one first, because the left one may sit directly beside it.
+    return [
+      best.hidden == now.hidden && !crossed
+        ? nil : Move(slot: .hiddenDivider, before: item(best.hidden)),
+      best.always == now.always && !crossed
+        ? nil
+        : Move(
+          slot: .alwaysDivider,
+          before: best.always == best.hidden ? .hiddenDivider : item(best.always)),
+    ].compactMap { $0 }
+  }
+
   private static func increasing(_ values: [Int]) -> Set<Int> {
     var length = values.map { _ in 1 }
     var previous = values.map { _ in -1 }

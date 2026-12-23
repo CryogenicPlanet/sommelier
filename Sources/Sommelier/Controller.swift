@@ -64,7 +64,8 @@ final class Controller {
     }
     status.menu = { [weak self] in self?.contextMenu() ?? NSMenu() }
     panel.model.open = { [weak self] info in Task { await self?.click(info.id, right: false) } }
-    panel.model.move = { [weak self] info, section in Task { await self?.assign(info.id, section) }
+    panel.model.move = { [weak self] info, section in
+      Task { await self?.assign(info.id, section, drag: true) }
     }
     panel.model.close = { [weak self] in self?.closePanel() }
     input.on = { [weak self] in self?.received($0) }
@@ -214,8 +215,7 @@ final class Controller {
       while !Task.isCancelled {
         try? await Task.sleep(for: .seconds(10), tolerance: .seconds(3))
         guard state == .resting, !panel.isOpen else { continue }
-        // A plan is left over when the last drag gave way to the user's own mouse.
-        var changed = statusWindows() != arrangedWindows || !plan().isEmpty
+        var changed = statusWindows() != arrangedWindows || !plan(drag: false).isEmpty
         for item in items where ids.contains(item.id) {
           let element = item.element
           let hasText = await blocking { element.string(kAXTitleAttribute) != nil }
@@ -241,53 +241,77 @@ final class Controller {
     return Layout.overflow(slots, widths: widths, budget: room, config: config)
   }
 
-  private func plan() -> [Move] {
+  /// Without `drag`, only the dividers move, which never touches the mouse.
+  private func plan(drag: Bool) -> [Move] {
     let current = slots
     guard current.contains(.hiddenDivider), current.contains(.alwaysDivider) else { return [] }
     // Pinned items sit at the right end; the leftmost of them bounds the last slot.
     guard let anchor = items.first(where: { $0.fixed && $0.window != nil }) else { return [] }
-    return Layout.plan(
-      from: current, to: Layout.desired(current, config: config, overflow: overflow),
-      anchor: .item(anchor.id)
-    ).filter { stuck[$0.slot] == nil || stuck[$0.slot] != window(of: $0.slot) }
+    let moves =
+      drag
+      ? Layout.plan(
+        from: current, to: Layout.desired(current, config: config, overflow: overflow),
+        anchor: .item(anchor.id))
+      : Layout.dividerMoves(
+        current, config: config, overflow: overflow, anchor: .item(anchor.id))
+    return moves.filter { stuck[$0.slot] == nil || stuck[$0.slot] != window(of: $0.slot) }
   }
 
-  /// Makes the menu bar match the config. Calls made while one is running share its result, then
+  /// Makes the menu bar match the config, as far as the dividers alone can unless `drag` is set.
+  /// Only pass `drag` when someone asked for a move: it borrows the real pointer. Calls made while one is running share its result, then
   /// run once more if the config moved on. Returns the slots it moved.
   @discardableResult
-  private func arrange() async -> [String] {
+  private func arrange(drag: Bool = false) async -> [String] {
     if let arranging { _ = await arranging.value }
-    if let arranging { return await arranging.value }
-    let task = Task { await arrangeNow() }
+    if let arranging {
+      let moved = await arranging.value
+      if !drag { return moved }
+    }
+    let task = Task { await arrangeNow(drag: drag) }
     arranging = task
     let moved = await task.value
     arranging = nil
     return moved
   }
 
-  private func arrangeNow() async -> [String] {
+  private func arrangeNow(drag: Bool) async -> [String] {
     // An expanded bar stays expanded when an app comes or goes.
     let keep = if case .revealed = state, rehide == nil { state } else { State.resting }
     await scan()
     var moved: [String] = []
-    if !plan().isEmpty {
+    if !plan(drag: drag).isEmpty {
       set(.arranging)
       // Dragging works on items that are on screen, so open both dividers first.
       await openBar()
       // Dragging can nudge a neighbour, so check the result and allow one more pass.
       passes: for _ in 0..<2 {
         await scan(known: true)
-        let moves = plan()
+        let moves = plan(drag: drag)
         if moves.isEmpty { break }
         for move in moves {
+          if move.slot == .hiddenDivider || move.slot == .alwaysDivider {
+            await placeDivider(move)
+            moved.append(label(move.slot))
+            if keepsReturning(move.slot) { stuck[move.slot] = window(of: move.slot) }
+            continue
+          }
+          guard drag else { continue }
           guard let item = window(of: move.slot), let before = window(of: move.before) else {
             continue
           }
-          switch await mover.move(item, before: before) {
+          let drawn = drawnWindows(item, before)
+          switch await mover.move(drawn.item, before: drawn.before) {
           case .moved:
             moved.append(label(move.slot))
             if keepsReturning(move.slot) { stuck[move.slot] = item }
-          case .refused: stuck[move.slot] = item
+          case .refused:
+            // An item that isn't drawn keeps its old frame, so ask Accessibility before giving up.
+            await scan(known: true)
+            if isInPlace(move) {
+              moved.append(label(move.slot))
+            } else {
+              stuck[move.slot] = item
+            }
           case .interrupted: break passes
           }
         }
@@ -299,6 +323,56 @@ final class Controller {
     set(keep)
     server.publish("items", snapshot())
     return moved
+  }
+
+  private func isInPlace(_ move: Move) -> Bool {
+    let order = slots
+    guard let index = order.firstIndex(of: move.slot) else { return false }
+    let next = order.dropFirst(index + 1).first
+    return next == move.before || (next == nil && !order.contains(move.before))
+  }
+
+  private func placeDivider(_ move: Move) async {
+    refreshFrames()
+    guard let edge = rightEdge,
+      let target = items.first(where: { $0.window == window(of: move.before) })
+    else { return }
+    // One point right of the neighbour's own edge, so the two can't tie.
+    status.place(move.slot, distance: edge - target.frame.minX - 1)
+    let name = label(move.slot)
+    try? await Task.sleep(for: .milliseconds(120))
+    await scan(known: true)
+    if !items.contains(where: { $0.id == name }) { await scan(known: true) }
+  }
+
+  /// The right end of the menu bar that the items' frames describe.
+  private var rightEdge: Double? {
+    items.first { $0.id == "apple.clock" }.flatMap { clock in
+      NSScreen.screens.first { $0.frame.minX...$0.frame.maxX ~= clock.frame.midX }
+    }.map { $0.frame.maxX }
+  }
+
+  /// macOS doesn't draw items that are behind the notch, and a drag needs both ends drawn. Another
+  /// display has its own window for each item, at the same distance from the right.
+  private func drawnWindows(_ item: CGWindowID, _ before: CGWindowID)
+    -> (item: CGWindowID, before: CGWindowID)
+  {
+    let all = Window.all().filter(\.isStatusItem)
+    guard let edge = rightEdge, let a = all.first(where: { $0.id == item }),
+      let b = all.first(where: { $0.id == before }), !(a.onScreen && b.onScreen)
+    else { return (item, before) }
+    let pairs = NSScreen.screens.compactMap { screen -> (CGWindowID, CGWindowID)? in
+      func twin(_ window: Window) -> CGWindowID? {
+        all.first {
+          $0.onScreen && screen.frame.minX...screen.frame.maxX ~= $0.frame.midX
+            && abs((screen.frame.maxX - $0.frame.maxX) - (edge - window.frame.maxX)) < 2
+            && abs($0.frame.width - window.frame.width) < 1
+        }?.id
+      }
+      guard let x = twin(a), let y = twin(b) else { return nil }
+      return (x, y)
+    }
+    return pairs.first ?? (item, before)
   }
 
   /// Opens the bar for a moment the first time an item turns up, to see what it looks like.
@@ -563,10 +637,17 @@ final class Controller {
   }
 
   @discardableResult
-  private func assign(_ id: String, _ section: SommelierCore.Section) async -> [String] {
+  private func assign(_ id: String, _ section: SommelierCore.Section, drag: Bool) async -> [String]
+  {
     store.save(store.config.assigning(id, to: section))
     forgetFailures()
-    let moved = await arrange()
+    var moved = await arrange()
+    func isPlaced() -> Bool { !infos().contains { $0.id == id && $0.section != $0.wanted } }
+    // Beside a notch, one move can change which items are drawn, so a second try often lands.
+    for _ in 0..<2 where drag && !isPlaced() {
+      forgetFailures()
+      moved += await arrange(drag: true)
+    }
     if panel.isOpen { fillPanel() }
     return moved
   }
@@ -670,10 +751,10 @@ final class Controller {
       }
     case .plan:
       await scan()
-      reply.moves = plan().map { "\(label($0.slot)) -> left of \(label($0.before))" }
+      reply.moves = plan(drag: true).map { "\(label($0.slot)) -> left of \(label($0.before))" }
     case .apply:
       forgetFailures()
-      reply.moves = await arrange()
+      reply.moves = await arrange(drag: true)
       reply.status = snapshot()
     case .reload:
       if store.read() { configChanged() }
@@ -704,7 +785,7 @@ final class Controller {
         guard !info.pinned else {
           return .failed(.init("pinned", "macOS does not let \(info.name) move"))
         }
-        reply.moves = await assign(info.id, section)
+        reply.moves = await assign(info.id, section, drag: false)
         reply.items = infos().filter { $0.id == info.id }
         if config.section(of: info.id) != section {
           return .failed(
@@ -712,9 +793,12 @@ final class Controller {
               "rule_wins", "saved, but a rule in the config places \(info.name) elsewhere right now"
             ))
         }
-        if stuck[.item(info.id)] != nil {
+        if reply.items?.first.map({ $0.section != $0.wanted }) ?? true {
           return .failed(
-            .init("stuck", "\(info.name) refused to move; the config is saved, retry with apply"))
+            .init(
+              "needs_mouse",
+              "saved, but \(info.name) has to be dragged there. `som apply` does it, and borrows the mouse for a moment"
+            ))
         }
       }
     }

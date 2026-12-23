@@ -16,22 +16,24 @@ visible      Clock                     apple.clock  (pinned)
 
 - **Expand with a click.** Click the three dots to show what's hidden, and click again to put it away. On a notched display, where there's no room, hidden items open in a small panel under the menu bar.
 - **Find items by typing.** Press Return to open an item's menu, even while it's hidden.
-- **Different on each Mac.** Show an item on one machine only, with an external display attached, or while it has something to say, such as an upcoming calendar event.
+- **Show an item only when it matters.** For example, show your calendar only while an event is coming up, or Docker only while a monitor is plugged in.
 - **Made for agents.** Everything is in one JSON file and one command, `som`, so any agent that can use a shell can rearrange your menu bar.
 - **Private.** Sommelier makes no network requests.
 
 ## Install
 
 > [!IMPORTANT]
-> You need macOS 26 and Xcode 26. Quit Bartender or any other menu bar manager first, because two managers will fight over the same items.
+> You need macOS 26. Quit Bartender or any other menu bar manager first, because two managers will fight over the same items.
+
+Run this in Terminal. It puts the app in Applications and links the `som` command into `~/.local/bin`. Run it again to update.
 
 ```sh
-git clone https://github.com/CryogenicPlanet/sommelier
-cd sommelier
-./dev install
+curl -fsSL https://sommelier.slop.cryo.wtf/install | bash
 ```
 
-This builds `Sommelier.app` in the cloned folder, links `som` into `~/.local/bin`, and starts the app. Keep the folder, because the app runs from there. If your shell can't find `som`, add `~/.local/bin` to your `PATH`.
+Or have your agent do it: copy the prompt from [sommelier.slop.cryo.wtf](https://sommelier.slop.cryo.wtf/#install).
+
+Or [download Sommelier.dmg](https://github.com/CryogenicPlanet/sommelier/releases/latest/download/Sommelier.dmg) and drag the app into Applications. Apple hasn't notarized it, so macOS blocks the first launch. To allow it, open System Settings, then Privacy & Security, and choose Open Anyway.
 
 macOS asks for two permissions the first time:
 
@@ -40,10 +42,20 @@ macOS asks for two permissions the first time:
 
 To open Sommelier when you log in, run `som login on`.
 
-<details>
-<summary>Building without an Apple Development certificate</summary>
+macOS ties these permissions to one exact build, so it asks for them again after an update.
 
-The build signs the app with your Apple Development certificate, which Xcode can create for a free Apple ID. The app still builds without one, but macOS asks for the permissions again after each rebuild.
+<details>
+<summary>Building from source</summary>
+
+You need Xcode 26.
+
+```sh
+git clone https://github.com/CryogenicPlanet/sommelier
+cd sommelier
+./dev install
+```
+
+This builds the app in the cloned folder and runs it from there, so keep the folder. The build uses your Apple Development certificate if you have one, which keeps the permissions across rebuilds.
 
 </details>
 
@@ -55,9 +67,10 @@ Nothing is hidden when you first install Sommelier. Pick the items you don't nee
 som list
 som set docker hidden
 som set tailscale hidden
+som apply
 ```
 
-You can name an item by its ID, or by any part of its ID or name that matches one item. Now click the dots to see both items, and click again to hide them.
+`som set` saves where an item belongs. `som apply` moves the items there, and borrows your mouse for a moment to do it, so run it when you're not using the mouse. You can name an item by its ID, or by any part of its ID or name that matches one item. Now click the dots to see both items, and click again to hide them.
 
 If you'd rather hide everything except a few items, list those in the [config](#configure-it) and set `newItems` to `hidden`.
 
@@ -84,7 +97,8 @@ macOS keeps one item order for all displays, so expanding on one display expands
 
 ```sh
 som click tailscale          # open an item's menu, hidden or not
-som set docker alwaysHidden  # move an item and save it
+som set docker alwaysHidden  # save where an item belongs
+som apply                    # move items there, borrowing the mouse for a moment
 som show --for 0             # expand, and stay expanded until `som hide`
 som search doc               # open the panel with text already typed
 som watch                    # events as JSON lines
@@ -142,7 +156,7 @@ A rule applies while everything in its `when` holds. Later rules win.
 ## Good to know
 
 - **Sommelier needs macOS 26.** It has been tested on macOS 26.7, on one MacBook with an external display. macOS 27 changes how the menu bar works, and Sommelier doesn't support it yet.
-- **Items move when your mouse is still.** macOS has no API for reordering items, so Sommelier simulates a Command-drag. It waits for a pause so it doesn't interrupt you.
+- **Sommelier never moves your mouse unless you ask.** macOS has no API for reordering items, so moving one takes a simulated Command-drag. That happens only when you run `som apply` or move an item from the panel. Otherwise, Sommelier shows and hides items without touching the pointer.
 - **The clock and Control Center can't move.** macOS pins them, and `som list` marks them `pinned`.
 
 ## Develop
