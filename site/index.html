@@ -1,103 +1,128 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sommelier</title>
+<title>Sommelier: a menu bar manager for macOS 26</title>
 <meta name="description" content="A free menu bar manager for macOS 26. Hide the icons you don't need and open any of them by name.">
 <meta property="og:title" content="Sommelier">
-<meta property="og:description" content="A quiet menu bar, run by you or your agent.">
-<meta property="og:image" content="https://sommelier.slop.cryo.wtf/og.png">
+<meta property="og:description" content="Your menu bar has had enough. A free menu bar manager for macOS 26.">
+<meta property="og:image" content="https://sommelier.slop.cryo.wtf/og.png?v=3">
 <meta property="og:url" content="https://sommelier.slop.cryo.wtf">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a1534">
+<meta name="theme-color" content="#35060f">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style type="text/tailwindcss">
   @theme {
-    --color-night: #241d45; --color-bar: #1a1534; --color-rule: #3a3163;
-    --color-ink: #ece6dc; --color-soft: #b3abc4; --color-gold: #ffd166; --color-wine: #ff7d98;
-    --font-serif: "Newsreader", Georgia, serif; --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --color-rose: #f9c9c2; --color-ink: #35060f; --color-claret: #8f1537; --color-cream: #fff1e6;
+    --color-blush: #ff9fae; --color-bottle: #17513a;
+    --font-display: "Caprasimo", Georgia, serif; --font-sans: "Instrument Sans", system-ui, sans-serif;
+    --font-mono: "Spline Sans Mono", ui-monospace, Menlo, monospace;
   }
 </style>
 </head>
-<body class="bg-night font-mono text-ink antialiased selection:bg-gold/30">
+<body class="bg-rose font-sans text-[17px] leading-relaxed text-ink antialiased selection:bg-blush/50">
 
-<header class="sticky top-0 z-10 bg-bar">
-  <div class="relative mx-auto flex h-14 max-w-[1240px] items-center px-5 text-[15px] sm:px-8">
-    <a href="#top" class="flex items-center gap-3 font-medium">
-      <svg width="15" height="22" viewBox="0 0 17 25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 8.5h13.4c0 4-2.7 6.7-6.7 6.7S1.8 12.5 1.8 8.5Z" fill="currentColor" stroke="none"/><path d="M3 1h11c1 3 1.5 5 1.5 7.3 0 4.2-3 7-7 7s-7-2.8-7-7C1.5 6 2 4 3 1ZM8.5 15.3V24M4 24h9"/></svg>
-      sommelier
-    </a>
-    <!-- Beside the dots where there's room, and in a strip under the bar where there isn't, as in the app. -->
-    <ul id="items" class="invisible absolute inset-x-0 top-14 flex flex-wrap justify-end gap-x-5 gap-y-1 bg-bar px-5 pb-3 text-[14px] text-wine opacity-0 transition-opacity duration-300 lg:inset-x-auto lg:top-0 lg:right-[306px] lg:h-14 lg:flex-nowrap lg:items-center lg:p-0">
-      <li>docker</li><li>tailscale</li><li>battery</li><li>focus</li><li>music</li><li class="hidden lg:block">vpn</li>
-    </ul>
-    <button id="dots" type="button" aria-expanded="false" aria-controls="items" aria-label="Show hidden items" class="absolute right-4 flex h-9 w-14 cursor-pointer items-center justify-center gap-[5px] rounded-md outline-gold hover:bg-white/10 focus-visible:outline-2 sm:right-[106px] lg:right-[224px]">
-      <i class="size-[6px] rounded-full bg-gold"></i><i class="size-[6px] rounded-full bg-gold"></i><i class="size-[6px] rounded-full bg-gold"></i>
-    </button>
-    <svg class="absolute right-[134px] hidden lg:block" width="18" height="16" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="1" y="1" width="18" height="6.6" rx="3.3"/><rect x="1" y="10.4" width="18" height="6.6" rx="3.3"/><circle cx="4.6" cy="4.3" r="1.6" fill="currentColor"/><circle cx="15.4" cy="13.7" r="1.6" fill="currentColor"/></svg>
-    <span class="absolute right-8 hidden sm:inline" id="clock">Wed 9:41</span>
+<header class="fixed inset-x-0 top-0 z-20 h-11 bg-ink text-[15px] text-cream">
+  <div class="relative flex h-full items-center gap-5 px-3 sm:px-5">
+    <a href="#top" class="flex items-center gap-2.5 font-semibold"><svg width="16" height="23" viewBox="0 0 17 25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 8.5h13.4c0 4-2.7 6.7-6.7 6.7S1.8 12.5 1.8 8.5Z" fill="#ff7d95" stroke="none"/><path d="M3 1h11c1 3 1.5 5 1.5 7.3 0 4.2-3 7-7 7s-7-2.8-7-7C1.5 6 2 4 3 1ZM8.5 15.3V24M4 24h9"/></svg><span class="hidden sm:inline">Sommelier</span></a>
+    <nav aria-label="Main" class="hidden gap-5 text-cream/80 lg:flex">
+      <a class="hover:text-cream" href="#displays">Displays</a><a class="hover:text-cream" href="#rules">Rules</a><a class="hover:text-cream" href="#agents">Agents</a><a class="hover:text-cream" href="#install">Install</a>
+    </nav>
+    <i id="notch" class="absolute top-0 left-1/2 hidden h-8 w-44 -translate-x-1/2 rounded-b-xl bg-black lg:block" aria-hidden="true"></i>
+    <div class="ml-auto flex min-w-0 items-center">
+      <ul id="icons" class="flex min-w-0 items-center justify-end overflow-hidden" aria-label="Menu bar icons"></ul>
+      <button id="dots" type="button" class="flex h-9 shrink-0 cursor-pointer items-center gap-[4px] rounded-md px-2.5 outline-cream hover:bg-white/15 focus-visible:outline-2">
+        <i class="size-[5px] rounded-full bg-cream"></i><i class="size-[5px] rounded-full bg-cream"></i><i class="size-[5px] rounded-full bg-cream"></i>
+      </button>
+      <span id="clock" class="ml-2 shrink-0 whitespace-nowrap tabular-nums"></span>
+    </div>
+    <ul id="strip" class="absolute top-12 right-3 flex max-w-[calc(100vw-24px)] flex-wrap justify-end gap-0.5 rounded-xl border border-cream/20 bg-ink p-1 shadow-lg sm:right-20" aria-label="Hidden icons"></ul>
+    <div id="menu" role="status" class="absolute top-12 hidden w-52 rounded-xl border border-cream/20 bg-ink p-1.5 shadow-lg"></div>
   </div>
 </header>
 
 <main id="top">
-  <section class="relative overflow-hidden">
-    <canvas id="sky" class="absolute top-0 left-1/2 h-[720px] w-[1600px] max-w-none -translate-x-1/2" aria-hidden="true"></canvas>
-    <div class="relative mx-auto max-w-[1240px] px-5 sm:px-8 lg:h-[640px]">
-      <canvas id="glass" width="880" height="1080" class="mx-auto block w-[290px] sm:w-[360px] lg:absolute lg:top-0 lg:right-8 lg:w-[440px]" role="img" aria-label="A wine glass drawn in text characters. The wine is the names of hidden menu bar items."></canvas>
-      <div class="pb-16 lg:absolute lg:bottom-0 lg:left-8">
-        <h1 class="font-serif text-[clamp(46px,6.6vw,84px)] leading-[0.98] tracking-[-0.025em]">A quiet menu bar,<br>run by you<br>or your agent.</h1>
-        <p class="mt-7 max-w-[56ch] text-[15px] leading-relaxed text-soft">Sommelier is a free menu bar manager for macOS 26. It hides the icons you don't need, keeps the rest in order, and opens any of them by name. Click the three dots in the bar above to try it.</p>
-        <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 text-[15px]">
-          <a href="https://github.com/CryogenicPlanet/sommelier/releases/latest/download/Sommelier.dmg" class="bg-gold px-5 py-3 font-medium text-bar outline-offset-4 outline-gold hover:bg-ink focus-visible:outline-2">Download for Mac</a>
-          <a href="#install" class="underline underline-offset-4 hover:text-gold">Other ways to install</a>
-        </div>
+  <section class="relative h-svh min-h-[780px] overflow-hidden">
+    <canvas id="wine" class="absolute inset-0 h-full w-full touch-pan-y" aria-hidden="true"></canvas>
+    <div id="pitch" class="mx-auto w-full max-w-[1280px] px-5 sm:px-10 pointer-events-none relative pt-20 sm:pt-24">
+      <h1 class="font-display text-[11vw] sm:text-[clamp(50px,8.4vw,120px)] leading-[0.92] tracking-[-0.015em]">Your menu bar<br>has had enough.</h1>
+      <p class="mt-6 max-w-[34rem] text-[18px] leading-relaxed text-pretty sm:text-[20px]">Sommelier hides the icons you don't need, keeps the rest in order, and opens any of them by name. It's free, for macOS 26.</p>
+      <div class="pointer-events-auto mt-7 flex w-fit flex-wrap gap-3">
+        <a href="https://github.com/CryogenicPlanet/sommelier/releases/latest/download/Sommelier.dmg" class="cursor-pointer rounded-full px-6 py-3.5 text-[17px] font-semibold outline-offset-4 focus-visible:outline-3 bg-bottle text-cream outline-bottle hover:bg-ink">Download for Mac</a>
+        <button type="button" data-copy="prompt" class="cursor-pointer rounded-full px-6 py-3.5 text-[17px] font-semibold outline-offset-4 focus-visible:outline-3 border-2 border-ink bg-rose outline-ink hover:bg-ink hover:text-cream">Copy prompt for your agent</button>
       </div>
     </div>
   </section>
 
-  <section class="mx-auto max-w-[1240px] px-5 sm:px-8 py-20 lg:py-28">
-    <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">What the dots do</h2>
-    <div class="mt-12 grid gap-14">
-      <div class="grid gap-5 lg:grid-cols-[1fr_2fr] lg:gap-16">
-        <div><h3 class="font-serif text-[27px] leading-tight">On a big display</h3><p class="mt-3 text-[15px] leading-relaxed text-soft">Click the dots, and your hidden icons line up in the menu bar. They stay until you click again.</p></div>
-        <div class="self-center"><div class="relative flex h-11 items-center gap-4 overflow-hidden whitespace-nowrap bg-bar px-4 text-[13px] " >
-            <span class="font-medium">Finder</span><span class="hidden text-soft sm:inline">File</span><span class="hidden text-soft sm:inline">Edit</span>
-            <span class="ml-auto flex items-center gap-4"><span class="hidden text-wine md:inline">docker</span><span class="hidden text-wine md:inline">tailscale</span><span class="text-wine">focus</span><span class="text-wine">music</span><span>wi-fi</span><span class="flex gap-1" aria-hidden="true"><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i></span><span class="hidden sm:inline">Wed 9:41</span></span>
-          </div></div>
-      </div>
-      <div class="grid gap-5 lg:grid-cols-[1fr_2fr] lg:gap-16">
-        <div><h3 class="font-serif text-[27px] leading-tight">On a MacBook</h3><p class="mt-3 text-[15px] leading-relaxed text-soft">The notch leaves no room to expand, so hidden icons open in a slim strip under the menu bar instead.</p></div>
-        <div class="self-center"><div class="relative flex h-11 items-center gap-4 overflow-hidden whitespace-nowrap bg-bar px-4 text-[13px] " >
-            <span class="font-medium">Finder</span><span class="hidden text-soft sm:inline">File</span><span class="hidden text-soft sm:inline">Edit</span><i class="absolute top-0 left-1/2 h-6 w-28 -translate-x-1/2 rounded-b-lg bg-black sm:w-36" aria-hidden="true"></i>
-            <span class="ml-auto flex items-center gap-4"><span>wi-fi</span><span class="flex gap-1" aria-hidden="true"><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i></span><span class="hidden sm:inline">Wed 9:41</span></span>
-          </div>
-          <div class="mt-1.5 mr-4 ml-auto flex w-fit gap-4 rounded-lg border border-rule bg-bar px-4 py-2 text-[13px] text-wine sm:mr-16"><span>docker</span><span>tailscale</span><span>focus</span><span>music</span></div>
-        </div>
-      </div>
-      <div class="grid gap-5 lg:grid-cols-[1fr_2fr] lg:gap-16">
-        <div><h3 class="font-serif text-[27px] leading-tight">When you know the name</h3><p class="mt-3 text-[15px] leading-relaxed text-soft">Option-click the dots, type a few letters, and press Return. That icon's menu opens, even while it's hidden.</p></div>
-        <div class="self-center"><div class="relative flex h-11 items-center gap-4 overflow-hidden whitespace-nowrap bg-bar px-4 text-[13px] " >
-            <span class="font-medium">Finder</span><span class="hidden text-soft sm:inline">File</span><span class="hidden text-soft sm:inline">Edit</span>
-            <span class="ml-auto flex items-center gap-4"><span>wi-fi</span><span class="flex gap-1" aria-hidden="true"><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i><i class="size-[5px] rounded-full bg-gold"></i></span><span class="hidden sm:inline">Wed 9:41</span></span>
-          </div>
-          <div class="mt-1.5 mr-4 ml-auto w-60 rounded-lg border border-rule bg-bar p-1.5 text-[13px] sm:mr-16"><p class="px-2.5 py-1.5">ta<i class="ml-0.5 inline-block h-4 w-px bg-gold align-[-3px]"></i></p><p class="rounded-md bg-white/10 px-2.5 py-1.5 text-wine">tailscale</p></div>
-        </div>
+  <div class="bg-linear-to-b from-claret via-[#5e0c24] to-ink text-cream">
+
+  <section id="displays" class="mx-auto w-full max-w-[1280px] px-5 sm:px-10 scroll-mt-11 py-24 lg:py-32">
+    <h2 class="font-display text-[clamp(38px,5.2vw,72px)] leading-[0.98] tracking-[-0.01em] text-balance max-w-[16ch]">That menu bar up there works. Try it.</h2>
+    <div class="mt-12 grid gap-5 lg:grid-cols-3" >
+      <button type="button" data-notch="false" class="flex cursor-pointer flex-col items-start rounded-3xl border-2 border-cream/30 p-7 text-left outline-offset-4 outline-cream focus-visible:outline-3 aria-pressed:border-cream aria-pressed:bg-cream aria-pressed:text-ink">
+        <svg viewBox="0 0 120 84" class="h-24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="112" height="62" rx="5"/><path d="M4 16h112M60 66v13M40 80h40"/><path d="M58 10h1M66 10h1M74 10h1M82 10h1M90 10h1M98 10h1M106 10h1" stroke-width="5"/></svg>
+        <h3 class="mt-6 font-display text-[28px] leading-tight">Big display</h3>
+        <p class="mt-2">Click the dots, and your hidden icons line up in the menu bar. They stay until you click again.</p>
+      </button>
+      <button type="button" data-notch="true" class="flex cursor-pointer flex-col items-start rounded-3xl border-2 border-cream/30 p-7 text-left outline-offset-4 outline-cream focus-visible:outline-3 aria-pressed:border-cream aria-pressed:bg-cream aria-pressed:text-ink">
+        <svg viewBox="0 0 120 84" class="h-24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16 66V9a5 5 0 0 1 5-5h78a5 5 0 0 1 5 5v57M4 70h112c0 6-4 10-10 10H14C8 80 4 76 4 70Z"/><path d="M48 4h24v5a4 4 0 0 1-4 4H52a4 4 0 0 1-4-4Z" fill="currentColor"/><rect x="72" y="20" width="26" height="9" rx="3"/></svg>
+        <h3 class="mt-6 font-display text-[28px] leading-tight">MacBook</h3>
+        <p class="mt-2">The notch leaves no room for that, so they open in a slim strip under the bar instead.</p>
+      </button>
+      <div class="rounded-3xl border-2 border-cream/30 p-7">
+        <label for="search" class="font-display text-[28px] leading-tight">Or type its name</label>
+        <p class="mt-2">Option-click the dots, type a few letters, and press Return. That icon's menu opens, even while it's hidden.</p>
+        <input id="search" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="dock" class="mt-5 w-full rounded-xl bg-cream px-4 py-3 font-mono text-[16px] text-ink outline-offset-3 outline-blush placeholder:text-ink/60 focus-visible:outline-3">
+        <ul id="found" class="mt-2 min-h-[88px]"></ul>
       </div>
     </div>
   </section>
 
-  <section id="install" class="scroll-mt-14 bg-bar/60">
-    <div class="mx-auto max-w-[1240px] px-5 sm:px-8 py-20 lg:py-28">
-      <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">Install it</h2>
-      <div class="mt-12 grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+  <section id="rules" class="mx-auto w-full max-w-[1280px] px-5 sm:px-10 scroll-mt-11 py-24 lg:py-32">
+    <h2 class="font-display text-[clamp(38px,5.2vw,72px)] leading-[0.98] tracking-[-0.01em] text-balance max-w-[17ch]">Some icons are only worth it sometimes</h2>
+    <p class="mt-6 max-w-[38rem] text-[18px]">Give Sommelier a rule, and it shows an icon only while it matters. Drag through a day at work and watch the menu bar.</p>
+    <div class="mt-12">
+      <p id="now" class="min-h-[2.2em] font-display text-[clamp(26px,3vw,40px)] leading-tight"></p>
+      <div class="relative mt-6 h-[136px]">
+        <div id="lanes" class="absolute inset-0"></div>
+        <input id="time" type="range" min="480" max="1080" step="1" value="480" aria-label="Time of day" class="absolute inset-0 h-full w-full cursor-ew-resize appearance-none bg-transparent outline-offset-4 outline-cream focus-visible:outline-3 [&::-moz-range-thumb]:h-[136px] [&::-moz-range-thumb]:w-1 [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-cream [&::-webkit-slider-thumb]:h-[136px] [&::-webkit-slider-thumb]:w-1 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-cream">
+      </div>
+      <div id="hours" class="relative mt-2 h-5 font-mono text-[13px] text-cream/80"></div>
+    </div>
+    <div class="mt-10 grid gap-5 lg:grid-cols-2">
+      <pre data-rule="calendar" class="overflow-x-auto rounded-2xl border-2 border-cream/30 p-6 font-mono text-[14px] leading-relaxed transition-colors data-on:border-cream data-on:bg-cream data-on:text-ink">{ "when": { "textIn": "com.cron.electron" },
+  "visible": ["com.cron.electron"] }</pre>
+      <pre data-rule="docker" class="overflow-x-auto rounded-2xl border-2 border-cream/30 p-6 font-mono text-[14px] leading-relaxed transition-colors data-on:border-cream data-on:bg-cream data-on:text-ink">{ "when": { "external": true },
+  "visible": ["com.electron.dockerdesktop"] }</pre>
+    </div>
+    <p class="mt-6 max-w-[44rem] text-cream/85">Rules can also name a Mac, so your laptop and your desktop can share one config and still show different icons.</p>
+  </section>
+
+  <section id="agents" class="mx-auto w-full max-w-[1280px] px-5 sm:px-10 grid scroll-mt-11 gap-12 py-24 lg:grid-cols-[1fr_1.25fr] lg:gap-20 lg:py-32">
+    <div>
+      <h2 class="font-display text-[clamp(38px,5.2vw,72px)] leading-[0.98] tracking-[-0.01em] text-balance">Your agent gets a corkscrew</h2>
+      <p class="mt-6 max-w-[30rem] text-[18px]">Everything Sommelier does, it does from the command line too. Ask Claude or Codex to clean up your menu bar, and it uses <code class="font-mono text-blush">som</code>, the same command as here. This one runs the menu bar on this page.</p>
+      <p class="mt-4 max-w-[30rem] text-[18px]">On your Mac, Sommelier never moves your mouse unless you or your agent asks it to rearrange icons.</p>
+    </div>
+    <div class="min-w-0 rounded-3xl bg-[#1d0308] p-6 font-mono text-[14px] leading-[1.7]">
+      <pre id="output" class="h-[300px] overflow-auto" role="log" tabindex="0" aria-label="Output"></pre>
+      <form id="shell" class="mt-3 flex gap-2 border-t border-cream/20 pt-4"><label for="command-line" class="text-blush">$</label><input id="command-line" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="som help" class="w-full min-w-0 bg-transparent text-[16px] text-cream caret-blush outline-none placeholder:text-cream/60"></form>
+      <div class="mt-4 flex flex-wrap gap-2" id="tries"></div>
+    </div>
+  </section>
+
+  <section id="install" class="mx-auto w-full max-w-[1280px] px-5 sm:px-10 scroll-mt-11 py-12">
+    <div class="rounded-[36px] bg-rose p-6 text-ink sm:p-12 lg:p-16">
+      <h2 class="font-display text-[clamp(38px,5.2vw,72px)] leading-[0.98] tracking-[-0.01em] text-balance">Take a bottle home</h2>
+      <div class="mt-10 grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
         <div class="min-w-0">
-          <div class="flex items-center justify-between gap-4"><h3 class="font-serif text-[27px] leading-tight">Ask your agent</h3><button type="button" data-copy="prompt" class="cursor-pointer border border-rule px-3 py-1.5 text-[13px] text-ink outline-gold hover:border-ink focus-visible:outline-2">Copy prompt</button></div>
-          <p class="mt-3 text-[15px] leading-relaxed text-soft">Paste this into Claude Code, Codex, or any agent that can use your terminal. It installs Sommelier and tidies your menu bar with you.</p>
-          <pre id="prompt" class="mt-5 border border-rule bg-bar p-5 text-[13px] leading-[1.7] wrap-anywhere whitespace-pre-wrap">Install Sommelier, a menu bar manager, on this Mac.
+          <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-display text-[28px] leading-tight">Ask your agent</h3><button type="button" data-copy="prompt" class="cursor-pointer rounded-full border-2 border-ink px-4 py-1.5 text-[15px] font-semibold outline-offset-3 outline-ink hover:bg-ink hover:text-cream focus-visible:outline-3">Copy prompt</button></div>
+          <p class="mt-3">Paste this into Claude Code, Codex, or any agent that can use your terminal. It installs Sommelier and tidies your menu bar with you.</p>
+          <pre id="prompt" class="mt-5 rounded-2xl bg-cream p-5 font-mono text-[13px] leading-[1.7] wrap-anywhere whitespace-pre-wrap">Install Sommelier, a menu bar manager, on this Mac.
 
 1. Run: curl -fsSL https://sommelier.slop.cryo.wtf/install | bash
 2. Ask me to allow Sommelier under Accessibility, and wait until `som status` no longer says it isn't granted. If your shell can't find som, use ~/.local/bin/som.
@@ -108,122 +133,37 @@
 Docs: https://github.com/CryogenicPlanet/sommelier/blob/main/AGENTS.md</pre>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center justify-between gap-4"><h3 class="font-serif text-[27px] leading-tight">Run one line</h3><button type="button" data-copy="command" class="cursor-pointer border border-rule px-3 py-1.5 text-[13px] text-ink outline-gold hover:border-ink focus-visible:outline-2">Copy</button></div>
-          <p class="mt-3 text-[15px] leading-relaxed text-soft">This puts the app in Applications and adds the <span class="text-ink">som</span> command. Run it again to update.</p>
-          <pre id="command" class="mt-5 border border-rule bg-bar p-5 text-[13px] leading-[1.7] wrap-anywhere whitespace-pre-wrap text-gold">curl -fsSL https://sommelier.slop.cryo.wtf/install | bash</pre>
-          <h3 class="mt-12 font-serif text-[27px] leading-tight">Use the disk image</h3>
-          <p class="mt-3 text-[15px] leading-relaxed text-soft"><a class="text-ink underline underline-offset-4 hover:text-gold" href="https://github.com/CryogenicPlanet/sommelier/releases/latest/download/Sommelier.dmg">Download Sommelier.dmg</a> and drag the app into Applications. Apple hasn't notarized it, so macOS blocks the first launch. To allow it, open System Settings, then Privacy &amp; Security, and choose Open Anyway.</p>
+          <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-display text-[28px] leading-tight">Run one line</h3><button type="button" data-copy="command" class="cursor-pointer rounded-full border-2 border-ink px-4 py-1.5 text-[15px] font-semibold outline-offset-3 outline-ink hover:bg-ink hover:text-cream focus-visible:outline-3">Copy</button></div>
+          <p class="mt-3">This puts the app in Applications and adds the <code class="font-mono">som</code> command. Run it again to update.</p>
+          <pre id="command" class="mt-5 rounded-2xl bg-ink p-5 font-mono text-[13px] leading-[1.7] wrap-anywhere whitespace-pre-wrap text-cream">curl -fsSL https://sommelier.slop.cryo.wtf/install | bash</pre>
+          <h3 class="mt-12 font-display text-[28px] leading-tight">Use the disk image</h3>
+          <p class="mt-3"><a class="font-semibold underline underline-offset-4 hover:text-claret" href="https://github.com/CryogenicPlanet/sommelier/releases/latest/download/Sommelier.dmg">Download Sommelier.dmg</a> and drag the app into Applications. Apple hasn't notarized it, so macOS blocks the first launch. To allow it, open System Settings, then Privacy &amp; Security, and choose Open Anyway.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="mx-auto max-w-[1240px] px-5 sm:px-8 grid gap-10 pt-20 lg:grid-cols-[1fr_1.25fr] lg:gap-16 lg:pt-28">
-    <div>
-      <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">Your agent can run it</h2>
-      <p class="mt-5 max-w-[46ch] text-[15px] leading-relaxed text-soft">Your whole menu bar is one JSON file and one command, <span class="text-ink">som</span>. Ask Claude or Codex to "hide everything except Wi-Fi", and it can. Sommelier never moves your mouse unless you or your agent asks it to rearrange icons.</p>
-    </div>
-    <pre class="overflow-x-auto bg-bar p-6 text-[13px] leading-[1.75] sm:text-[14px]"><span class="text-soft">$</span> <span class="text-gold">som set docker hidden</span>
-<span class="text-soft">$</span> <span class="text-gold">som list</span>
-hidden       Docker Desktop    com.electron.dockerdesktop
-hidden       Tailscale         io.tailscale.ipn.macsys
-visible      Wi-Fi             apple.wifi
-visible      Clock             apple.clock  (pinned)
-<span class="text-soft">$</span> <span class="text-gold">som click tailscale</span>   <span class="text-soft"># opens its menu, hidden or not</span></pre>
-  </section>
-
-  <section class="mx-auto max-w-[1240px] px-5 sm:px-8 py-20 lg:py-28">
-    <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">Show an icon only when it matters</h2>
-    <p class="mt-5 max-w-[62ch] text-[15px] leading-relaxed text-soft">Some icons are useful only some of the time. Add a rule to the config, or ask your agent to, and Sommelier shows or hides them for you.</p>
-    <dl class="mt-10 grid gap-x-16 gap-y-3 text-[14px] leading-relaxed lg:grid-cols-[1fr_1.4fr] lg:gap-y-8">
-      <dt>Show my calendar only when an event is coming up</dt>
-      <dd class="mb-6 overflow-x-auto whitespace-pre bg-bar px-4 py-3 text-[13px] text-soft lg:mb-0">{ "when": { <span class="text-gold">"textIn"</span>: "com.cron.electron" },
-  "visible": ["com.cron.electron"] }</dd>
-      <dt>Show Docker while I'm plugged into a monitor</dt>
-      <dd class="mb-6 overflow-x-auto whitespace-pre bg-bar px-4 py-3 text-[13px] text-soft lg:mb-0">{ "when": { <span class="text-gold">"external"</span>: true },
-  "visible": ["com.electron.dockerdesktop"] }</dd>
-      <dt>I have two Macs with the same config. Show Tailscale only on the one named "laptop"</dt>
-      <dd class="overflow-x-auto whitespace-pre bg-bar px-4 py-3 text-[13px] text-soft">{ "when": { <span class="text-gold">"host"</span>: "laptop" },
-  "visible": ["io.tailscale.ipn.macsys"] }</dd>
+  <section class="mx-auto w-full max-w-[1280px] px-5 sm:px-10 py-24 lg:py-32">
+    <h2 class="font-display text-[clamp(38px,5.2vw,72px)] leading-[0.98] tracking-[-0.01em] text-balance">Read the label</h2>
+    <dl class="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-3">
+      <div><dt class="font-display text-[28px] leading-tight">Two permissions</dt><dd class="mt-3 text-cream/90">Accessibility lets it read and move menu bar icons, and it can't work without it. Screen Recording is optional. It's used to copy each icon's picture for the strip.</dd></div>
+      <div><dt class="font-display text-[28px] leading-tight">macOS 26 only</dt><dd class="mt-3 text-cream/90">It depends on how the menu bar works in this version. Quit Bartender or any other menu bar manager first, or the two will fight over your icons.</dd></div>
+      <div><dt class="font-display text-[28px] leading-tight">Nothing leaves your Mac</dt><dd class="mt-3 text-cream/90">The app makes no network requests and has no account. It's free, and the code is open source under the MIT license.</dd></div>
     </dl>
   </section>
-
-  <section class="mx-auto max-w-[1240px] px-5 sm:px-8 pb-20 lg:pb-28">
-    <h2 class="font-serif text-[clamp(34px,3.8vw,50px)] leading-[1.04] tracking-[-0.02em] text-balance">Before you install</h2>
-    <dl class="mt-10 grid gap-x-16 gap-y-10 lg:grid-cols-3">
-      <div><dt class="font-serif text-[27px] leading-tight">It asks for two permissions</dt><dd class="mt-3 text-[15px] leading-relaxed text-soft">Accessibility lets it read and move menu bar icons, and it can't work without it. Screen Recording is optional. It's used to copy each icon's picture for the strip.</dd></div>
-      <div><dt class="font-serif text-[27px] leading-tight">It needs macOS 26</dt><dd class="mt-3 text-[15px] leading-relaxed text-soft">Sommelier depends on how the menu bar works in this version. Quit Bartender or any other menu bar manager first, or the two will fight over your icons.</dd></div>
-      <div><dt class="font-serif text-[27px] leading-tight">Nothing leaves your Mac</dt><dd class="mt-3 text-[15px] leading-relaxed text-soft">The app makes no network requests and has no account. It's free, and the code is open source under the MIT license.</dd></div>
-    </dl>
-  </section>
+  </div>
 </main>
 
-<footer class="border-t border-rule">
-  <div class="mx-auto flex max-w-[1240px] flex-wrap gap-x-8 gap-y-2 px-5 py-8 text-[14px] text-soft sm:px-8">
-    <a class="underline underline-offset-4 hover:text-ink" href="https://github.com/CryogenicPlanet/sommelier">Source and docs</a>
-    <a class="underline underline-offset-4 hover:text-ink" href="https://glide.slop.cryo.wtf">Glide, a launcher from the same shelf</a>
-    <a class="underline underline-offset-4 hover:text-ink" href="https://slop.cryo.wtf">More slop</a>
+<footer class="bg-ink text-cream">
+  <div class="mx-auto w-full max-w-[1280px] px-5 sm:px-10 flex flex-wrap gap-x-8 gap-y-2 pb-12 text-[16px]">
+    <a class="underline underline-offset-4 hover:text-blush" href="https://github.com/CryogenicPlanet/sommelier">Source and docs</a>
+    <a class="underline underline-offset-4 hover:text-blush" href="https://glide.slop.cryo.wtf">Glide, a launcher from the same shelf</a>
+    <a class="underline underline-offset-4 hover:text-blush" href="https://slop.cryo.wtf">More slop</a>
   </div>
 </footer>
 
-<script src="sky.js"></script>
-<script src="glass.js"></script>
-<script>
-  const context = document.querySelector("#glass").getContext("2d");
-  const dots = document.querySelector("#dots"), items = document.querySelector("#items");
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  // `shown` runs from 0, when the items are in the glass, to 1, when they're in the menu bar.
-  const view = { shown: 0, target: 0, frame: 0 };
-
-  const draw = () => {
-    context.setTransform(2, 0, 0, 2, 0, 0);
-    context.clearRect(0, 0, 440, 540);
-    glass(context, { level: 1 - view.shown * 0.72, pour: -view.shown * 2, stream: 1 - Math.max(0, view.shown * 4 - 3) });
-  };
-  const play = () => {
-    cancelAnimationFrame(view.frame);
-    const from = view.shown, start = performance.now(), length = still.matches ? 0 : 1100;
-    const tick = (now) => {
-      const t = length ? Math.min(1, Math.max(0, now - start) / length) : 1;
-      view.shown = from + (view.target - from) * (t * t * (3 - 2 * t));
-      draw();
-      if (t < 1) view.frame = requestAnimationFrame(tick);
-    };
-    view.frame = requestAnimationFrame(tick);
-  };
-  dots.addEventListener("click", () => {
-    const open = view.target === 0;
-    view.target = open ? 1 : 0;
-    dots.setAttribute("aria-expanded", String(open));
-    dots.setAttribute("aria-label", open ? "Hide items again" : "Show hidden items");
-    items.classList.toggle("invisible", !open);
-    items.classList.toggle("opacity-0", !open);
-    play();
-  });
-
-  document.querySelectorAll("[data-copy]").forEach((button) => {
-    const label = button.textContent;
-    button.addEventListener("click", async () => {
-      const source = document.getElementById(button.dataset.copy);
-      const copied = await navigator.clipboard.writeText(source.textContent).then(() => true, () => false);
-      if (!copied) getSelection().selectAllChildren(source);
-      button.textContent = copied ? "Copied" : "Press Command-C";
-      setTimeout(() => (button.textContent = label), 2000);
-    });
-  });
-
-  const clock = () => {
-    const now = new Date();
-    const time = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/ .*/, "");
-    document.querySelector("#clock").textContent = `${now.toLocaleDateString("en-US", { weekday: "short" })} ${time}`;
-  };
-  clock();
-  setInterval(clock, 10_000);
-
-  document.fonts.load('16px "IBM Plex Mono"').finally(() => {
-    sky(document.querySelector("#sky"), { width: 1600, height: 720, count: 190, skip: (x, y) => (y > 120 && x < 900) || (y > 100 && y < 530 && Math.abs(x - 1168) < 180) });
-    draw();
-  });
-</script>
+<script src="bar.js"></script>
+<script src="wine.js"></script>
+<script src="page.js"></script>
 </body>
 </html>
