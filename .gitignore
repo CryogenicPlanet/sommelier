@@ -1,0 +1,4 @@
+.build/
+Sommelier.app/
+.DS_Store
+.swiftpm/

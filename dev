@@ -1,0 +1,39 @@
+#!/bin/bash
+# ./dev            build Sommelier.app here
+# ./dev run        build, then run it in this terminal, which lends it Accessibility
+# ./dev install    build, link `som` into ~/.local/bin, and start the app
+set -euo pipefail
+cd "$(dirname "$0")"
+mode=${1:-build}
+case "$mode" in build|run|install) ;; *) sed -n '2,4s/^# //p' "$0" >&2; exit 2 ;; esac
+
+swift build -c release
+bin=$(swift build -c release --show-bin-path)
+stage=$(mktemp -d .build/app.XXXXXX)
+trap 'rm -rf "$stage"' EXIT
+mkdir -p "$stage/Sommelier.app/Contents/"{MacOS,Resources}
+cp Info.plist "$stage/Sommelier.app/Contents/"
+cp Assets/Sommelier.icns "$stage/Sommelier.app/Contents/Resources/"
+cp "$bin/Sommelier" "$bin/som" "$stage/Sommelier.app/Contents/MacOS/"
+# A stable identity keeps the Accessibility grant across rebuilds. Ad hoc signing loses it.
+identity=${SOMMELIER_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk '/"Apple Development:/{print $2; exit}')}
+codesign --force --sign "${identity:--}" "$stage/Sommelier.app/Contents/MacOS/som"
+codesign --force --sign "${identity:--}" "$stage/Sommelier.app"
+codesign --verify --strict "$stage/Sommelier.app"
+
+som=Sommelier.app/Contents/MacOS/som
+if [[ -x $som ]] && "$som" quit >/dev/null 2>&1; then
+  for _ in {1..50}; do pgrep -x Sommelier >/dev/null || break; sleep 0.1; done
+fi
+rm -rf Sommelier.app
+mv "$stage/Sommelier.app" .
+case "$mode" in
+  run) exec Sommelier.app/Contents/MacOS/Sommelier ;;
+  install)
+    mkdir -p ~/.local/bin
+    ln -sfn "$PWD/$som" ~/.local/bin/som
+    # macOS refuses for a moment after the old copy quits.
+    for _ in {1..20}; do open -g "$PWD/Sommelier.app" 2>/dev/null && exit 0; sleep 0.2; done
+    echo "macOS would not open Sommelier.app" >&2
+    exit 1 ;;
+esac
