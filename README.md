@@ -1,10 +1,8 @@
-<p align="center"><img src="Assets/icon.png" width="128" alt=""></p>
-<h1 align="center">Sommelier</h1>
-<p align="center">A small menu bar manager for macOS 26 that you or your coding agent can run.</p>
+# Sommelier
 
-![A crowded menu bar before Sommelier, and the same bar with three icons and a dots button after](Assets/menu-bar.png)
+![Sommelier: a quiet menu bar, run by you or your agent. Hidden items pour from the three dots in the menu bar into a wine glass made of text.](Assets/og.png)
 
-Sommelier hides the menu bar items you don't need, keeps the rest in order, and finds any of them by name.
+Sommelier is a small menu bar manager for macOS 26. It hides the menu bar items you don't need, keeps the rest in order, and finds any of them by name.
 
 ```console
 $ som set docker hidden
