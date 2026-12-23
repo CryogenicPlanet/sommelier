@@ -1,6 +1,6 @@
 # Sommelier
 
-![Sommelier: a quiet menu bar, run by you or your agent. Hidden items pour from the three dots in the menu bar into a wine glass made of text.](Assets/og.png)
+![Sommelier: a quiet menu bar, run by you or your agent. Hidden items pour from the three dots in the menu bar into a wine glass made of text.](site/og.png)
 
 Sommelier is a small menu bar manager for macOS 26. It hides the menu bar items you don't need, keeps the rest in order, and finds any of them by name.
 
