@@ -6,66 +6,100 @@
 
 Sommelier hides the menu bar items you don't need, keeps the rest in order, and finds any of them by name.
 
-- **Click the dots to expand, and click again to collapse.** On a notched display, where there's no room, hidden items open in a slim strip under the menu bar.
-- **Type to find an item.** Press Return to open its menu, even while it's hidden.
-- **Set different rules for each Mac.** Show an item only on one machine, only with an external display attached, or only when it has something to say, such as an upcoming calendar event.
-- **Script all of it.** There's one JSON config file, a `som` command, and a local socket. Any agent that can run a shell command can rearrange your menu bar.
-- **Stays on your Mac.** Sommelier makes no network requests, and has no dependencies beyond macOS.
+```console
+$ som set docker hidden
+$ som list
+hidden       Docker Desktop            com.electron.dockerdesktop
+hidden       Tailscale                 io.tailscale.ipn.macsys
+visible      Wi‑Fi                     apple.wifi
+visible      Control Center            apple.controlcenter  (pinned)
+visible      Clock                     apple.clock  (pinned)
+```
+
+- **Expand with a click.** Click the three dots to show what's hidden, and click again to put it away. On a notched display, where there's no room, hidden items open in a small panel under the menu bar.
+- **Find items by typing.** Press Return to open an item's menu, even while it's hidden.
+- **Different on each Mac.** Show an item on one machine only, with an external display attached, or while it has something to say, such as an upcoming calendar event.
+- **Made for agents.** Everything is in one JSON file and one command, `som`, so any agent that can use a shell can rearrange your menu bar.
+- **Private.** Sommelier makes no network requests.
 
 ## Install
 
-You need macOS 26 and Xcode 26. Quit Bartender or any other menu bar manager first, because two managers will fight over the same items.
+> [!IMPORTANT]
+> You need macOS 26 and Xcode 26. Quit Bartender or any other menu bar manager first, because two managers will fight over the same items.
 
 ```sh
 git clone https://github.com/CryogenicPlanet/sommelier
 cd sommelier
 ./dev install
-som login on    # optional: open at login
 ```
 
-This builds `Sommelier.app` in the cloned folder, links `som` into `~/.local/bin`, and starts the app. Keep the folder, since that's where the app runs from.
+This builds `Sommelier.app` in the cloned folder, links `som` into `~/.local/bin`, and starts the app. Keep the folder, because the app runs from there. If your shell can't find `som`, add `~/.local/bin` to your `PATH`.
 
 macOS asks for two permissions the first time:
 
 - **Accessibility** is required, to read and move items.
-- **Screen Recording** is optional. Sommelier uses it to copy each item's menu bar icon for the strip, and shows a grey app icon without it.
+- **Screen Recording** is optional. The panel uses it to show each item's own menu bar icon, and shows a grey app icon without it.
 
-> [!NOTE]
-> The build uses your Apple Development signing identity if you have one, which Xcode creates when you sign in with an Apple ID. Without it, the app still builds, but macOS asks for the permissions again after each rebuild.
+To open Sommelier when you log in, run `som login on`.
 
-## Use it
+<details>
+<summary>Building without an Apple Development certificate</summary>
 
-| Do this | To |
-|---|---|
-| Click the dots | Expand or collapse the menu bar, or open the strip on a notched display |
-| Option-click the dots | Open the strip on any display. Start typing to search. |
-| Right-click the dots | Expand everything, edit the config, or turn on Open at Login |
-| Click or scroll on an empty part of the menu bar | Reveal hidden items for a few seconds, or open the strip on a notched display |
-| Command-drag an item | Rearrange it. Sommelier saves the new order to your config. |
-| Right-click an item in the strip | Move it to another section |
+The build signs the app with your Apple Development certificate, which Xcode can create for a free Apple ID. The app still builds without one, but macOS asks for the permissions again after each rebuild.
+
+</details>
+
+## Hide your first items
+
+Nothing is hidden when you first install Sommelier. Pick the items you don't need:
+
+```sh
+som list
+som set docker hidden
+som set tailscale hidden
+```
+
+You can name an item by its ID, or by any part of its ID or name that matches one item. Now click the dots to see both items, and click again to hide them.
+
+If you'd rather hide everything except a few items, list those in the [config](#configure-it) and set `newItems` to `hidden`.
 
 Every item is in one of three sections:
 
 - **`visible`** items are always in the menu bar.
 - **`hidden`** items are one click away.
-- **`alwaysHidden`** items stay out of the way when you expand. Find them by searching, or with Expand Everything in the right-click menu.
+- **`alwaysHidden`** items stay hidden when you expand. You can still find them by searching.
 
-macOS keeps one item order for all displays, so revealing items on one display reveals them on all of them.
+## Use it with the mouse
+
+| Do this | To |
+|---|---|
+| Click the dots | Expand or collapse the menu bar, or open the panel on a notched display |
+| Option-click the dots | Open the panel on any display. Start typing to search. |
+| Right-click the dots | Expand everything (`alwaysHidden` items too), edit the config, or turn on Open at Login |
+| Click or scroll on an empty part of the menu bar | Reveal hidden items for 5 seconds, or open the panel on a notched display |
+| Command-drag an item | Rearrange it. Sommelier saves the new order to your config. |
+| Right-click an item in the panel | Move it to another section |
+
+macOS keeps one item order for all displays, so expanding on one display expands on all of them.
 
 ## Use it from the command line or an agent
 
 ```sh
-som list                     # every item, its ID, and its section
 som click tailscale          # open an item's menu, hidden or not
 som set docker alwaysHidden  # move an item and save it
-som show --for 0             # expand until `som hide`
-som search doc               # open the strip with text already typed
+som show --for 0             # expand, and stay expanded until `som hide`
+som search doc               # open the panel with text already typed
 som watch                    # events as JSON lines
 ```
 
-Name an item by its ID, or by any part of its ID or name that matches one item. Run `som` for the full list of commands, and add `--json` to any of them for the raw reply.
+Run `som` for the full list of commands, and add `--json` to any of them for the raw reply. Errors start with a code that an agent can match on:
 
-To hand your menu bar to an agent, point it at [`AGENTS.md`](AGENTS.md). It covers error codes, the socket, and how to change the code.
+```console
+$ som click zzz
+not_found: no menu bar item matches "zzz"
+```
+
+To hand your menu bar to an agent, point it at [`AGENTS.md`](AGENTS.md). It covers the error codes, the local socket behind `som`, and how to change the code.
 
 ## Configure it
 
@@ -88,7 +122,7 @@ This keeps iStat Menus and Wi-Fi in the menu bar, hides everything else, and sho
 
 A rule applies while everything in its `when` holds. Later rules win.
 
-- `host`: this Mac's local host name, so your machines can share one file and still differ.
+- `host`: this Mac's local host name, so your machines can share one file and still differ. `scutil --get LocalHostName` prints it.
 - `external`: `true` while a display other than the built-in one is attached.
 - `textIn`: the ID of an item that's showing text beside its icon.
 
@@ -102,16 +136,16 @@ A rule applies while everything in its `when` holds. Later rules win.
 | `enforceOrder` | `true` | Keep listed items in list order. |
 | `fitNotch` | `true` | Hide the leftmost visible items that don't fit beside the notch. Listed items go last. |
 | `showAllOnLargeDisplays` | `false` | Keep `hidden` items on show while a display with room for them is active. |
-| `style` | `"auto"` | What the dots open: `inline`, `panel` (the strip), or `auto`, which uses the strip on notched displays. |
+| `style` | `"auto"` | What the dots open: `inline` expands the menu bar, `panel` opens the panel, and `auto` uses the panel on notched displays. |
 | `rehideAfter` | `5` | Seconds before revealed items hide again. `0` keeps them. Expanding with the dots always keeps them. |
 | `clickToReveal`, `scrollToReveal`, `hoverToReveal` | `true`, `true`, `false` | Gestures on the empty menu bar. |
-| `hotkey` | none | Opens the strip, for example `"cmd+shift+b"`. |
+| `hotkey` | none | Opens the panel, for example `"cmd+shift+b"`. Use `cmd`, `shift`, `opt`, or `ctrl` with a letter, a digit, `space`, `tab`, or a backtick. |
 
 ## Good to know
 
-- **macOS 26 only.** Sommelier has been tested on macOS 26.7 on one MacBook with an external display. It relies on how the menu bar works in this release, and macOS 27 will need changes.
-- **It moves items with a simulated Command-drag**, because macOS has no other way to do it. Sommelier waits until your mouse is still, so an item can take a moment to land.
-- **Some items can't move.** macOS pins the clock and Control Center, and `som list` marks them `pinned`.
+- **Sommelier needs macOS 26.** It has been tested on macOS 26.7, on one MacBook with an external display. macOS 27 changes how the menu bar works, and Sommelier doesn't support it yet.
+- **Items move when your mouse is still.** macOS has no API for reordering items, so Sommelier simulates a Command-drag. It waits for a pause so it doesn't interrupt you.
+- **The clock and Control Center can't move.** macOS pins them, and `som list` marks them `pinned`.
 
 ## Develop
 
